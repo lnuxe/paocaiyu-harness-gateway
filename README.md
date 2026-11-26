@@ -278,6 +278,21 @@ option, then a strings scan of the binary — settle most of these cases.
 - Nothing here handles authentication to a vendor. The point is to configure a gateway you already
   operate.
 
+## Chinese operation manual (skill/)
+
+`skill/` carries the same material as an installable agent skill, written in Chinese and going one
+level deeper than the English docs: full config samples per harness, restart procedures, the log
+keyword that proves model resolution happened locally, and the failure modes that cost the most time
+to diagnose.
+
+```bash
+cp -r skill ~/.agents/skills/llm-gateway-injection    # or ~/.claude/skills/
+```
+
+It is packaged as a skill rather than prose so an agent loads it when you say “把我们的模型接进某个
+IDE”. The two halves are independent: the CLI here and the manual there describe the same surfaces,
+and either one works on its own.
+
 ## Development
 
 ```bash
