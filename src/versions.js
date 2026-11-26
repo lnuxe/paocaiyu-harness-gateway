@@ -13,11 +13,29 @@ function sh(cmd, args) {
 const semver = (s) => (String(s).match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).join(".");
 const plist = (app) => sh("/usr/libexec/PlistBuddy", ["-c", "Print :CFBundleShortVersionString", app + "/Contents/Info.plist"]);
 
+function windowsAntigravityVersion() {
+  const roots = [
+    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+    "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+    "HKLM\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+  ];
+  for (const root of roots) {
+    const out = sh("reg", ["query", root, "/s", "/f", "Antigravity"]);
+    // Per-user installs often omit DisplayVersion; the version then trails DisplayName.
+    const m =
+      out.match(/DisplayName\s+REG_SZ\s+Antigravity\s+([0-9.]+)/i) ||
+      out.match(/DisplayVersion\s+REG_SZ\s+([0-9.]+)/i);
+    if (m) return m[1];
+  }
+  return "";
+}
+
 const DETECT = {
   "claude-code": () => semver(sh("claude", ["--version"])),
   codex: () => semver(sh("codex", ["--version"])),
   dsh: () => semver(sh("dsh", ["--version"])),
-  antigravity: () => plist("/Applications/Antigravity.app"),
+  antigravity: () =>
+    process.platform === "win32" ? windowsAntigravityVersion() : plist("/Applications/Antigravity.app"),
   cursor: () => plist("/Applications/Cursor.app"),
 };
 

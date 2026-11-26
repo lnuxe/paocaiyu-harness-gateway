@@ -231,3 +231,50 @@ I server.go:2846] Overriding CloudCodeServerURL via CLOUD_CODE_URL environment v
 | 短问答正常、多轮工具任务崩 | 同上；单轮短回答不代表通过 |
 | 改了 env 没变化 | App 未完全退出，或从错误的 bundle 路径启动 |
 | 仍提示未登录 | env 没传进 language_server（检查 `ps eww <ls pid>`） |
+| 关闭 App 后重新打开又连不上 | 普通快捷方式启动，没带 `AGY_*`；用 launcher，或把这些变量写进用户环境变量 |
+
+## 九、Windows 落地
+
+`inject antigravity --write` 在 Windows 上生成
+`%USERPROFILE%\bin\antigravity-gateway.cmd`。它会先找
+`%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`，找不到再退到
+`%ProgramFiles%\Antigravity\Antigravity.exe`。
+
+**如果希望开始菜单/桌面图标直接启动也走网关**，把同一组变量写进用户环境变量，而不是只放在启动脚本里：
+
+```cmd
+setx AGY_LLM_GATEWAY_URL "http://127.0.0.1:8790/v1"
+setx AGY_LLM_GATEWAY_API_KEY "%GATEWAY_KEY%"
+setx AGY_LLM_GATEWAY_WIRE_PROTOCOL "openai"
+setx AGY_LLM_GATEWAY_MODELS "gemini-...,..."
+setx AGY_LLM_GATEWAY_TIER_PRO "..."
+setx AGY_LLM_GATEWAY_TIER_FLASH_LITE "..."
+```
+
+`setx` 只影响之后启动的进程；改完先把所有 `Antigravity.exe` 和 `language_server.exe` 退干净，
+再重新打开。Windows 的 LS 日志在：
+
+```
+%APPDATA%\Antigravity\logs\language_server.log
+```
+
+验证：
+
+```cmd
+findstr /C:"Resolving models from" "%APPDATA%\Antigravity\logs\language_server.log"
+rem 期望：Tier 1 (Inline models.list)
+```
+
+**开机自启别用带 `pause` 的交互脚本**，计划任务会一直停在那里。把「网关 + 别名代理」写成无窗口脚本，
+再注册登录任务：
+
+```cmd
+schtasks /create /tn "llm-gateway-services" /sc onlogon /rl limited /f ^
+  /tr "\"%USERPROFILE%\bin\start-llm-gateway-services.cmd\""
+```
+
+`start-llm-gateway-services.cmd` 内部只用后台启动，不要 `pause`。App 本身不建议开机自启：
+登录后手动用 launcher 打开，确认选择器里出现模型即可。
+
+如果模型 id 是 `deepseek-*` 这类未识别家族，先按[五、别名代理](#五别名代理给未知家族套上认识的前缀)
+把 `AGY_LLM_GATEWAY_URL` 指向别名代理，否则多轮任务会因上下文预算塌陷而终止。

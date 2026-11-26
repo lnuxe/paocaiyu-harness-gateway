@@ -208,6 +208,19 @@ AGY_LLM_GATEWAY_TIER_FLASH_LITE="model-b"
 **The environment must reach the language server**, so launch the app from a script rather than from
 the desktop. `inject antigravity` renders that launcher and detects the installed version.
 
+**On Windows**, `inject antigravity --write` renders a `.cmd` launcher at
+`%USERPROFILE%\bin\antigravity-gateway.cmd`, which resolves
+`%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`. If you want a normal Start-menu or desktop
+launch to inherit the gateway, persist the same variables as user environment variables
+(`setx AGY_LLM_GATEWAY_* ...`): they are read when a new process starts, so fully quit Antigravity
+before relaunching.
+
+**Unknown model families** (for example `deepseek-*`) are not in the language server's built-in
+table: output is capped at 4096 tokens and the context budget collapses on longer sessions. Expose
+`gemini-`/`claude-`/`gpt-` prefixed aliases with
+[skill/scripts/agy-alias-proxy.mjs](skill/scripts/agy-alias-proxy.mjs) and point
+`AGY_LLM_GATEWAY_URL` at that proxy; the Chinese skill reference has the full procedure.
+
 **32 models maximum.** A longer `AGY_LLM_GATEWAY_MODELS` is truncated; worse, if the list is *not*
 supplied at all the server falls back to discovering models from `/v1/models`, and a discovery run
 over more than 32 entries is discarded entirely (nothing appears in the picker). Always supply the

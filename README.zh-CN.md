@@ -200,6 +200,18 @@ AGY_LLM_GATEWAY_TIER_FLASH_LITE="model-b"
 **环境变量必须真的进到 language server 里**，所以要写启动脚本拉起 App，而不是从桌面双击。
 `inject antigravity` 会把那个 launcher 渲染出来，并检测已安装的版本。
 
+**Windows 上有两种落法。** `inject antigravity --write` 会生成
+`%USERPROFILE%\bin\antigravity-gateway.cmd`，由它解析
+`%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`。如果你希望开始菜单/桌面图标直接启动也生效，
+把同一组变量用 `setx` 写进用户环境变量；变量只在新进程启动时读取，所以改完必须完全退出
+Antigravity 再打开。
+
+**模型 id 不属于内置家族时**（例如 `deepseek-*`），language server 会按未知家族处理：输出卡在
+4096 token，上下文预算也会塌陷，多轮任务会以 `no messages fit within the context token budget`
+终止。用 [skill/scripts/agy-alias-proxy.mjs](skill/scripts/agy-alias-proxy.mjs) 暴露
+`gemini-`/`claude-`/`gpt-` 前缀的别名，再把 `AGY_LLM_GATEWAY_URL` 指向代理；完整步骤见
+[skill/references/antigravity.md](skill/references/antigravity.md)。
+
 **上限 32 个模型。** `AGY_LLM_GATEWAY_MODELS` 超了会被截断；更糟的是，如果你压根不传这个清单，
 服务端会退回到从 `/v1/models` 发现模型，而一次超过 32 条的发现结果会被**整批丢弃**（选择器里
 一个都不出现）。所以永远显式传清单。

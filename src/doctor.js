@@ -91,7 +91,11 @@ export async function doctor() {
   }
   rows.push({ harness: "dsh", state: dshState, detail: dshDetail });
 
-  const log = read("~/Library/Logs/Antigravity/language_server.log");
+  const antigravityLog =
+    process.platform === "win32"
+      ? path.join(process.env.APPDATA || path.join(home, "AppData", "Roaming"), "Antigravity", "logs", "language_server.log")
+      : path.join(home, "Library", "Logs", "Antigravity", "language_server.log");
+  const log = read(antigravityLog);
   const tier = log.match(/Resolving models from (Tier \d[^\n]*)/);
   const overflow = log.includes("exceeded the maximum placeholder limit");
   rows.push({
