@@ -1,0 +1,42 @@
+{
+  "name": "paocaiyu-harness-gateway",
+  "version": "0.1.0",
+  "description": "Plug any OpenAI-compatible endpoint into the model picker of your agent harness (Claude Code, Codex, DSH, Antigravity).",
+  "type": "module",
+  "bin": {
+    "pcg": "src/cli.js",
+    "harness-gateway": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "llm",
+    "gateway",
+    "openai-compatible",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "deepseek-harness",
+    "model-picker"
+  ],
+  "license": "MIT",
+  "author": "lnuxe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lnuxe/paocaiyu-harness-gateway.git"
+  },
+  "homepage": "https://github.com/lnuxe/paocaiyu-harness-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/lnuxe/paocaiyu-harness-gateway/issues"
+  }
+}
