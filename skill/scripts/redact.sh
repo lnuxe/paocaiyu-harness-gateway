@@ -19,7 +19,9 @@ scan() {
 scan 'sk-[A-Za-z0-9_-]{16,}'                 'API key (sk-...)'          $targets
 scan '(Bearer|authorization|x-api-key)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_-]{16,}' 'Authorization header' $targets
 scan '/Users/[A-Za-z0-9._-]+/'               '本机用户绝对路径'            $targets
-scan '[a-z0-9.-]+\.corp.example'                '公司内网域名'                $targets
+# 内网域名后缀。把你自己公司的加进来，用 | 分隔：CORP_TLDS='mycorp|internal'
+CORP_TLDS="${CORP_TLDS:-internal|corp|intra|lan|local}"
+scan "[a-z0-9.-]+\.($CORP_TLDS)\b"           '内网域名'                    $targets
 scan '\b(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}' '内网 IP' $targets
 scan '(client_secret|refresh_token|access_token)[[:space:]]*[=:][[:space:]]*[A-Za-z0-9._-]{12,}' 'OAuth secret/token' $targets
 scan 'GOCSPX-[A-Za-z0-9_-]+'                 'Google OAuth secret'        $targets
