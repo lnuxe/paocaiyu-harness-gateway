@@ -280,6 +280,32 @@ option, then a strings scan of the binary — settle most of these cases.
 - Nothing here handles authentication to a vendor. The point is to configure a gateway you already
   operate.
 
+## Compared with similar projects
+
+The local-gateway approach is well established. [magpie](https://github.com/yetone/magpie) (~42k),
+[claude-code-router](https://github.com/musistudio/claude-code-router) (~38k) and
+[opencodex](https://github.com/lidge-jun/opencodex) (~19k) all sit between your agents and a model
+provider, and they cover far more clients than this project does — magpie alone lists eighty-odd.
+
+They solve a different problem well: run one local gateway, route every agent through it, rotate
+accounts when a quota runs out. That needs a resident process, and it puts that process in the
+request path.
+
+This project takes the other route: read your gateway once, render the configuration each harness
+already honours, then get out of the way. No process, no proxy, no extra hop — requests go straight
+to the gateway you configured. What you are left with is a file you can read, diff and edit.
+
+Pick magpie or claude-code-router when you want account rotation, protocol translation across many
+providers, and a menu-bar switch. Pick this when you already operate a gateway and only want its
+models to appear in the picker, with the smallest possible change.
+
+Two targets here overlap with what those projects do — the Antigravity environment surface and the
+Cursor bundle flag are not secrets, and magpie implements both. What this project adds is the
+failure detail: the 32-model ceiling that discards a longer list entirely, the context-budget
+collapse on unfamiliar model families, and the checksum-and-re-sign sequence that decides whether a
+Cursor patch survives a restart. Those live in [docs/discovery.md](docs/discovery.md) and
+[docs/harnesses.md](docs/harnesses.md) rather than inside the code.
+
 ## Chinese operation manual (skill/)
 
 `skill/` carries the same material as an installable agent skill, written in Chinese and going one

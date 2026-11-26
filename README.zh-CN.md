@@ -259,6 +259,27 @@ patch 版本保持安静，minor 给提示，major 直接要求重走一遍发�
   harness 侧的元数据缺口，不是网关的问题。
 - 本项目不处理任何对厂商的认证。它的前提是你已经有一个网关。
 
+## 与同类项目的关系
+
+「本地网关」这条路已经很成熟了。[magpie](https://github.com/yetone/magpie)（约 42k）、
+[claude-code-router](https://github.com/musistudio/claude-code-router)（约 38k）、
+[opencodex](https://github.com/lidge-jun/opencodex)（约 19k）做的都是「站在 agent 和模型提供方之间」
+这件事，而且覆盖的客户端比本项目多得多——magpie 一家就列了八十多个。
+
+它们很好地解决了另一个问题：起一个本地网关，让所有 agent 走它，额度用完了自动换账号。代价是需要
+一个常驻进程，而且这个进程要待在请求路径上。
+
+本项目走另一条路：读一次你的网关，把每个 harness 本来就认的配置渲染出来，然后就退场。不留进程、
+不做代理、不多一跳——请求直接发到你配的那个网关。你手上留下的是一个能读、能 diff、能改的文件。
+
+要账号轮换、要跨多家提供方的协议转换、要菜单栏一键切换，用 magpie 或 claude-code-router。你已经有
+一个网关、只希望它的模型出现在选择器里、并且希望改动越小越好，用这个。
+
+有两个 target 与那些项目重叠——Antigravity 的环境变量面和 Cursor 的产物开关都不是秘密，magpie 两个
+都实现了。本项目多出来的部分是**失败细节**：超过 32 个模型会被整批丢弃而不是截断、不认识的模型家族
+会让上下文预算塌陷、以及决定一个 Cursor 补丁能否扛过重启的那套校验值与重签名顺序。这些写进了
+[docs/discovery.md](docs/discovery.md) 和 [docs/harnesses.md](docs/harnesses.md)，而不是埋在代码里。
+
 ## 中文操作手册（skill/）
 
 `skill/` 装的是同一份材料，做成了可直接安装的 agent skill，用中文写，比英文文档再深一层：每个
