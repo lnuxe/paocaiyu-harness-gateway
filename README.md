@@ -1,3 +1,5 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # paocaiyu-harness-gateway
 
 **Plug any OpenAI-compatible endpoint into the model picker of the agent harness you already use.**
@@ -292,6 +294,8 @@ cp -r skill ~/.agents/skills/llm-gateway-injection    # or ~/.claude/skills/
 It is packaged as a skill rather than prose so an agent loads it when you say “把我们的模型接进某个
 IDE”. The two halves are independent: the CLI here and the manual there describe the same surfaces,
 and either one works on its own.
+
+This README is also available in [简体中文](README.zh-CN.md).
 
 ## Development
 
